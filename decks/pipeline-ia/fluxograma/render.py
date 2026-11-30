@@ -1,7 +1,7 @@
 """Renderiza cada quadro HTML desta pasta em PNG de 4800x2700 (quadro de 2400x1350 em escala 2).
 
 Uso: ~/.venvs/apresentacao/bin/python decks/pipeline-ia/fluxograma/render.py [nome ...]
-Sem nome, renderiza fluxograma, instrucoes e skills.
+Sem nome, renderiza as cinco imagens do PDF.
 """
 import sys
 from pathlib import Path
@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 PASTA = Path(__file__).resolve().parent
-NOMES = sys.argv[1:] or ["fluxograma", "instrucoes", "skills"]
+NOMES = sys.argv[1:] or ["capa", "fluxograma", "council", "instrucoes", "skills"]
 
 with sync_playwright() as p:
     navegador = p.chromium.launch()

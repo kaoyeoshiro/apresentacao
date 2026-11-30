@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- Mudança grande: brainstorm, spec, plano e council. Fatos das skills brainstorming, writing-plans e council
+     (~/.claude/skills, lidas em 30/11/2026); juiz "Opus, Fable ou Carbon" pela fala do usuário (na skill, o padrão é o Opus). -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Planejar e julgar antes de codar</title>
+<link rel="stylesheet" href="../../../temas/pge/tema.css">
+<style>
+  html, body { margin: 0; background: var(--cor-fundo); }
+  #q { position: relative; width: 2400px; height: 1350px; overflow: hidden; background: var(--cor-fundo);
+    font-family: var(--fonte-titulo); color: var(--cor-tinta); }
+  svg { position: absolute; inset: 0; }
+  h1 { position: absolute; left: 80px; top: 52px; margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.01em; }
+  h1 b { color: var(--cor-destaque-texto); font-weight: 800; }
+  .lead { position: absolute; left: 82px; top: 124px; margin: 0; font-size: 25px; font-weight: 500; color: var(--cor-tinta-suave); }
+  .faixa { position: absolute; margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.16em; color: var(--cor-tinta-suave); }
+  .no { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+    padding: 14px 24px; background: var(--cor-papel); border: 3px solid var(--cor-tinta); border-radius: 16px; }
+  .no h2 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.12; }
+  .no p { margin: 6px 0 0; font-size: 20px; font-weight: 500; line-height: 1.3; color: var(--cor-tinta-suave); }
+  .no code { font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-tinta); }
+  .no.doc { border-radius: 6px 40px 6px 6px; border-color: var(--cor-destaque); box-shadow: 0 0 0 6px var(--cor-destaque-fraca); }
+  .no.voce { background: var(--cor-destaque-fraca); border-color: var(--cor-destaque); }
+  .no.escuro { background: var(--cor-tinta); border-color: var(--cor-tinta); }
+  .no.escuro h2 { color: var(--cor-sobre-tinta); font-size: 34px; }
+  .no.escuro p { color: var(--cor-suave-sobre-tinta); font-size: 22px; }
+  .no.escuro .modelos { margin-top: 14px; display: flex; gap: 10px; }
+  .no.escuro .modelos span { padding: 6px 14px; border-radius: 999px; font-size: 21px; font-weight: 800; background: var(--cor-destaque); color: var(--cor-tinta); }
+  .no.rev h2 { font-size: 26px; }
+  .tag { position: absolute; margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.12em; color: var(--cor-destaque-texto); }
+  .nota { position: absolute; box-sizing: border-box; padding: 22px 28px; border-radius: 16px; border: 2px dashed color-mix(in srgb, var(--cor-tinta) 30%, transparent); }
+  .nota h3 { margin: 0; font-size: 26px; font-weight: 800; }
+  .nota p { margin: 8px 0 0; font-size: 20px; font-weight: 500; line-height: 1.34; color: var(--cor-tinta-suave); }
+  .rodape { position: absolute; right: 64px; bottom: 16px; margin: 0; font-size: 16px; color: var(--cor-tinta-suave); }
+</style>
+</head>
+<body>
+<div id="q">
+  <svg viewBox="0 0 2400 1350" width="2400" height="1350" aria-hidden="true">
+    <defs>
+      <marker id="ponta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--cor-tinta)"></path>
+      </marker>
+      <marker id="pontaL" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--cor-destaque)"></path>
+      </marker>
+    </defs>
+    <g fill="none" stroke="var(--cor-tinta)" stroke-width="3.5" stroke-linejoin="round">
+      <!-- faixa 1 -->
+      <path d="M400,370 H496" marker-end="url(#ponta)"></path>
+      <path d="M940,370 H1036" marker-end="url(#ponta)"></path>
+      <path d="M1400,370 H1496" marker-end="url(#ponta)"></path>
+      <path d="M1840,370 H1936" marker-end="url(#ponta)"></path>
+      <!-- para o council -->
+      <path d="M2120,460 V530 H270 V616" marker-end="url(#ponta)"></path>
+      <!-- gate para os dois revisores -->
+      <path d="M440,710 C500,710 500,670 556,670" marker-end="url(#ponta)"></path>
+      <path d="M440,710 C500,710 500,890 556,890" marker-end="url(#ponta)"></path>
+      <!-- cada revisor segue para a própria réplica -->
+      <path d="M900,670 H1036" marker-end="url(#ponta)"></path>
+      <path d="M900,890 H1036" marker-end="url(#ponta)"></path>
+      <!-- réplicas para o pacote -->
+      <path d="M1380,670 C1440,670 1440,760 1496,760" marker-end="url(#ponta)"></path>
+      <path d="M1380,890 C1440,890 1440,800 1496,800" marker-end="url(#ponta)"></path>
+      <path d="M1760,780 H1876" marker-end="url(#ponta)"></path>
+      <!-- juiz para o documento final e de volta pela linha de baixo -->
+      <path d="M2090,920 V1016" marker-end="url(#ponta)"></path>
+      <path d="M1880,1090 H1764" marker-end="url(#ponta)"></path>
+      <path d="M1380,1090 H1264" marker-end="url(#ponta)"></path>
+    </g>
+    <!-- o debate: cada um lê o parecer do outro -->
+    <g fill="none" stroke="var(--cor-destaque)" stroke-width="3.5" stroke-dasharray="10 8">
+      <path d="M900,700 C970,760 980,820 1036,860" marker-end="url(#pontaL)"></path>
+      <path d="M900,860 C970,800 980,740 1036,700" marker-end="url(#pontaL)"></path>
+    </g>
+  </svg>
+
+  <h1>Mudança grande: <b>planejar e julgar antes de codar</b></h1>
+  <p class="lead">Brainstorm vira spec, o spec vira plano, e os dois passam por um conselho de modelos com juiz independente.</p>
+
+  <p class="faixa" style="left: 100px; top: 222px;">1 · PLANEJAR</p>
+  <div class="no voce" style="left: 100px; top: 300px; width: 300px; height: 140px;"><h2>Mudança grande</h2><p>funcionalidade nova, refatoração, banco</p></div>
+  <div class="no" style="left: 500px; top: 270px; width: 440px; height: 200px;"><h2><code>/brainstorming</code></h2><p>perguntas uma por vez, duas ou três abordagens, desenho apresentado em partes e aprovado por você</p></div>
+  <div class="no doc" style="left: 1040px; top: 280px; width: 360px; height: 180px;"><h2>Spec</h2><p>documento do desenho em <code>docs/superpowers/specs/</code></p></div>
+  <div class="no" style="left: 1500px; top: 290px; width: 340px; height: 160px;"><h2><code>/writing-plans</code></h2><p>quebra o spec em passos pequenos</p></div>
+  <div class="no doc" style="left: 1940px; top: 280px; width: 360px; height: 180px;"><h2>Plano</h2><p>tarefas, arquivos e testes em <code>docs/superpowers/plans/</code></p></div>
+
+  <p class="faixa" style="left: 300px; top: 552px;">2 · <span style="text-transform: none; letter-spacing: 0.04em;">/council</span> SOBRE O SPEC E O PLANO</p>
+  <div class="no voce" style="left: 100px; top: 620px; width: 340px; height: 180px;"><h2>Você aprova a pauta</h2><p>persona e critérios dos revisores; nada roda antes do seu ok</p></div>
+
+  <p class="tag" style="left: 560px; top: 574px;">RODADA 1 · CADA UM SOZINHO</p>
+  <div class="no rev" style="left: 560px; top: 600px; width: 340px; height: 140px;"><h2>Revisor A</h2><p>ex.: GPT Sol · parecer independente</p></div>
+  <div class="no rev" style="left: 560px; top: 820px; width: 340px; height: 140px;"><h2>Revisor B</h2><p>ex.: Gemini · parecer independente</p></div>
+
+  <p class="tag" style="left: 1040px; top: 574px;">RODADA 2 · O DEBATE</p>
+  <div class="no rev" style="left: 1040px; top: 600px; width: 340px; height: 140px;"><h2>Réplica de A</h2><p>lê o parecer de B e concorda ou contesta</p></div>
+  <div class="no rev" style="left: 1040px; top: 820px; width: 340px; height: 140px;"><h2>Réplica de B</h2><p>lê o parecer de A e concorda ou contesta</p></div>
+
+  <div class="no" style="left: 1500px; top: 690px; width: 260px; height: 180px;"><h2>Pacote</h2><p>todas as rodadas, com os revisores só por letra</p></div>
+  <div class="no escuro" style="left: 1880px; top: 620px; width: 420px; height: 300px;">
+    <h2>Juiz independente</h2><p>sessão nova, sem histórico da conversa, lê só o pacote</p>
+    <div class="modelos"><span>Opus</span><span>Fable</span><span>Carbon</span></div>
+  </div>
+
+  <div class="no" style="left: 1880px; top: 1020px; width: 420px; height: 140px;"><h2>Documento final</h2><p>consensos, divergências e lista por gravidade</p></div>
+  <div class="no voce" style="left: 1380px; top: 1020px; width: 380px; height: 140px;"><h2>Você decide</h2><p>item a item: aceita, rejeita ou deixa pendente</p></div>
+  <div class="no" style="left: 880px; top: 1020px; width: 380px; height: 140px;"><h2>Aplica só o aprovado</h2><p>e segue para a implementação, PR a PR</p></div>
+
+  <div class="nota" style="left: 100px; top: 1000px; width: 680px; height: 180px;">
+    <h3>Quem planejou não julga</h3>
+    <p>Os revisores não sabem qual modelo é o outro, e o juiz não viu a conversa em que o plano nasceu.</p>
+  </div>
+  <p class="rodape">Fonte: skills brainstorming, writing-plans e council, lidas em 30/11/2026. Na skill council, o juiz padrão é o Opus.</p>
+</div>
+</body>
+</html>
