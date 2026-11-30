@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- Skills mais usadas e o que foi embutido no CLAUDE.md global. Contagem de 30/11/2026: chamadas da ferramenta Skill nos
+     históricos do Claude Code (~/.claude/projects, Mac e VM, desde 13/09/2026); /grill-me em pedidos do usuário nos
+     históricos do Antigravity (~/.gemini/antigravity/brain, Mac e VM). Trechos do CLAUDE.md citados pelo nome da seção. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>As skills que eu mais uso</title>
+<link rel="stylesheet" href="../../../temas/pge/tema.css">
+<style>
+  html, body { margin: 0; background: var(--cor-fundo); }
+  #q { position: relative; width: 2400px; height: 1350px; overflow: hidden; background: var(--cor-fundo);
+    font-family: var(--fonte-titulo); color: var(--cor-tinta); }
+  h1 { position: absolute; left: 80px; top: 52px; margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.01em; }
+  h1 b { color: var(--cor-destaque-texto); font-weight: 800; }
+  .lead { position: absolute; left: 82px; top: 124px; margin: 0; font-size: 25px; font-weight: 500; color: var(--cor-tinta-suave); }
+  .painel { position: absolute; box-sizing: border-box; padding: 30px 36px; border-radius: 18px; background: var(--cor-papel);
+    border: 2px solid var(--cor-linha); }
+  .rotulo { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0.16em; color: var(--cor-tinta-suave); }
+  h2 { margin: 8px 0 0; font-size: 34px; font-weight: 800; line-height: 1.12; }
+  .nota { margin: 6px 0 0; font-size: 20px; font-weight: 500; color: var(--cor-tinta-suave); }
+  /* barras: uma série só, comprimento = número de vezes que a skill foi carregada */
+  .barras { margin: 40px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 36px; }
+  .barras li { display: grid; grid-template-columns: 370px 1fr; align-items: center; gap: 22px; }
+  .barras .nome { font-size: 30px; font-weight: 700; line-height: 1.1; }
+  .barras .nome small { display: block; font-size: 20px; font-weight: 500; color: var(--cor-tinta-suave); margin-top: 3px; }
+  .trilho { display: flex; align-items: center; gap: 16px; }
+  .barra { height: 56px; border-radius: 0 6px 6px 0; background: var(--cor-tinta); }
+  .barra.l { background: var(--cor-destaque); }
+  .valor { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--cor-tinta); }
+  .grill .grande { margin: 18px 0 0; font-size: 92px; font-weight: 800; line-height: 1; color: var(--cor-destaque-texto); }
+  .grill .grande span { font-size: 30px; font-weight: 700; color: var(--cor-tinta); margin-left: 12px; }
+  .grill p.txt { margin: 16px 0 0; font-size: 22px; font-weight: 500; line-height: 1.38; color: var(--cor-tinta-suave); }
+  .grill code, .embut code { font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-tinta); }
+  .embut { background: var(--cor-tinta); border-color: var(--cor-tinta); color: var(--cor-sobre-tinta); }
+  .embut .rotulo { color: var(--cor-destaque); }
+  .embut h2 { color: var(--cor-sobre-tinta); }
+  .embut code { color: var(--cor-destaque); }
+  .embut ul { margin: 28px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 26px; }
+  .embut li { font-size: 25px; font-weight: 500; line-height: 1.34; color: var(--cor-suave-sobre-tinta); padding-left: 26px; position: relative; }
+  .embut li::before { content: ""; position: absolute; left: 0; top: 12px; width: 13px; height: 13px; border-radius: 3px; background: var(--cor-destaque); }
+  .embut li b { color: var(--cor-sobre-tinta); font-weight: 800; }
+  .rodape { position: absolute; left: 82px; bottom: 18px; margin: 0; max-width: 2240px; font-size: 16px; color: var(--cor-tinta-suave); }
+</style>
+</head>
+<body>
+<div id="q">
+  <h1>As skills que <b>eu mais uso</b></h1>
+  <p class="lead">Contadas nos históricos de sessão do Mac e da VM, de 13/09 a 30/11/2026.</p>
+
+  <div class="painel" style="left: 60px; top: 200px; width: 1290px; height: 1080px;">
+    <p class="rotulo">CLAUDE CODE</p>
+    <h2>Vezes que cada skill foi carregada</h2>
+    <p class="nota">o planejamento vem antes do código: brainstorm e plano lideram</p>
+    <ul class="barras">
+      <li><span class="nome">brainstorming<small>explora o pedido antes de construir</small></span>
+        <span class="trilho"><span class="barra l" style="width: 700px"></span><span class="valor">79</span></span></li>
+      <li><span class="nome">writing-plans<small>plano de implementação</small></span>
+        <span class="trilho"><span class="barra" style="width: 585px"></span><span class="valor">66</span></span></li>
+      <li><span class="nome">council<small>conselho de modelos que debatem</small></span>
+        <span class="trilho"><span class="barra" style="width: 567px"></span><span class="valor">64</span></span></li>
+      <li><span class="nome">ajustes-knowledge<small>skill do QuatiLex</small></span>
+        <span class="trilho"><span class="barra" style="width: 390px"></span><span class="valor">44</span></span></li>
+      <li><span class="nome">ai-memory<small>consulta e grava a memória</small></span>
+        <span class="trilho"><span class="barra" style="width: 142px"></span><span class="valor">16</span></span></li>
+      <li><span class="nome">despachar-sol<small>manda tarefa ao GPT pelo Codex</small></span>
+        <span class="trilho"><span class="barra" style="width: 124px"></span><span class="valor">14</span></span></li>
+      <li><span class="nome">subagent-driven<small>executa o plano com subagentes</small></span>
+        <span class="trilho"><span class="barra" style="width: 89px"></span><span class="valor">10</span></span></li>
+    </ul>
+    <p class="nota" style="margin-top: 44px; font-size: 22px;">Além das 79 cargas, <code style="font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-tinta);">/brainstorming</code> foi digitado 34 vezes.</p>
+  </div>
+
+  <div class="painel grill" style="left: 1390px; top: 200px; width: 950px; height: 380px;">
+    <p class="rotulo">NO GEMINI (ANTIGRAVITY)</p>
+    <h2><code>/grill-me</code></h2>
+    <p class="grande">11<span>conversas</span></p>
+    <p class="txt">Uma entrevista sem trégua, pergunta por pergunta, que afia o plano antes de começar. Vem do conjunto de skills do Matt Pocock; no Antigravity também está instalada a variante <code>grill-with-docs</code>.</p>
+  </div>
+
+  <div class="painel embut" style="left: 1390px; top: 610px; width: 950px; height: 670px;">
+    <p class="rotulo">CONFIRMADO NO CLAUDE.md GLOBAL</p>
+    <h2>Skills que viraram regra fixa</h2>
+    <ul>
+      <li><b>Karpathy guidelines</b> resumidas em “Disciplina de implementação”, com a ordem de não recarregar a skill.</li>
+      <li><b>escrita-sem-cara-de-ia</b>: as regras principais estão na seção de escrita, com o caminho da skill completa.</li>
+      <li><b>verification-before-completion</b> obrigatória antes de dar tarefa técnica por concluída.</li>
+      <li><b>ai-memory</b>: como consultar e quando gravar já vem no arquivo.</li>
+      <li><b>Regime de skills</b>: brainstorming, council, matt-code-review e pr-improver só rodam a pedido.</li>
+    </ul>
+  </div>
+  <p class="rodape">Contagem: chamadas da ferramenta Skill no Claude Code (Mac e VM) e pedidos com /grill-me no Antigravity. brainstorming, ajustes-knowledge e ai-memory somam as variantes do nome.</p>
+</div>
+</body>
+</html>
