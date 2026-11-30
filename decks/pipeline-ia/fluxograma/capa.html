@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Capa do PDF com as imagens do pipeline. O logo é o recorte oficial do tema PGE, só sobre fundo claro. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Capa: como trabalho com IA</title>
+<link rel="stylesheet" href="../../../temas/pge/tema.css">
+<style>
+  html, body { margin: 0; background: var(--cor-fundo); }
+  #q { position: relative; width: 2400px; height: 1350px; overflow: hidden; background: var(--cor-fundo);
+    font-family: var(--fonte-titulo); color: var(--cor-tinta); }
+  .painel { position: absolute; left: 0; top: 0; width: 1500px; height: 1350px; background: var(--cor-tinta); }
+  .kicker { position: absolute; left: 120px; top: 150px; margin: 0; font-size: 30px; font-weight: 700; letter-spacing: 0.2em; color: var(--cor-destaque); }
+  h1 { position: absolute; left: 114px; top: 300px; margin: 0; width: 1300px; font-size: 128px; font-weight: 800; line-height: 1.02;
+    letter-spacing: -0.02em; color: var(--cor-sobre-tinta); }
+  h1 b { color: var(--cor-destaque); font-weight: 800; }
+  .sub { position: absolute; left: 120px; top: 780px; margin: 0; width: 1200px; font-size: 38px; font-weight: 500; line-height: 1.35;
+    color: var(--cor-suave-sobre-tinta); }
+  .data { position: absolute; left: 120px; bottom: 120px; margin: 0; font-size: 28px; font-weight: 600; color: var(--cor-suave-sobre-tinta); }
+  /* o fio do pedido, como no deck: do canto do painel até o logo */
+  svg { position: absolute; inset: 0; }
+  .logo { position: absolute; left: 1640px; top: 140px; width: 620px; height: 200px; background: var(--logo-marca) center / contain no-repeat; }
+  .sumario { position: absolute; left: 1640px; top: 520px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 30px; }
+  .sumario li { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  .sumario li span { display: block; font-size: 22px; font-weight: 500; color: var(--cor-tinta-suave); margin-top: 4px; }
+  .sumario li::before { counter-increment: item; content: counter(item); display: inline-block; width: 48px; color: var(--cor-destaque-texto); font-weight: 800; }
+  .sumario { counter-reset: item; }
+  .sumario li span { margin-left: 48px; }
+</style>
+</head>
+<body>
+<div id="q">
+  <div class="painel"></div>
+  <svg viewBox="0 0 2400 1350" width="2400" height="1350" aria-hidden="true">
+    <path d="M120,700 H860 L940,620 H1500" fill="none" stroke="var(--cor-destaque)" stroke-width="6" stroke-linecap="round"></path>
+    <circle cx="120" cy="700" r="13" fill="var(--cor-destaque)"></circle>
+  </svg>
+  <p class="kicker">LABORATÓRIO PGE-MS</p>
+  <h1>Como trabalho<br><b>com IA</b></h1>
+  <p class="sub">Do pedido à produção: assinaturas, revisão cruzada, testes, regras compartilhadas e o QuatiLex em uso.</p>
+  <p class="data">Kaoye Oshiro · 30/11/2026</p>
+  <div class="logo" role="img" aria-label="PGE-MS"></div>
+  <ol class="sumario">
+    <li>O fluxo de cada mudança<span>do pedido ao deploy</span></li>
+    <li>Mudança grande<span>brainstorm, spec, plano e council</span></li>
+    <li>Um CLAUDE.md para tudo<span>regras iguais em todas as ferramentas</span></li>
+    <li>As skills que mais uso<span>o que os históricos mostram</span></li>
+  </ol>
+</div>
+</body>
+</html>

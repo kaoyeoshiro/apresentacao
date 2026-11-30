@@ -1,0 +1,161 @@
+<!doctype html>
+<!-- Fluxograma do pipeline de IA (mesmos fatos do deck, fontes em ../briefing.md). Quadro de 2400×1350 renderizado
+     em escala 2 (4800×2700) por ./render.py; cores e fontes do tema PGE. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Fluxo de trabalho com IA</title>
+<link rel="stylesheet" href="../../../temas/pge/tema.css">
+<style>
+  html, body { margin: 0; background: var(--cor-fundo); }
+  #q { position: relative; width: 2400px; height: 1350px; overflow: hidden; background: var(--cor-fundo);
+    font-family: var(--fonte-titulo); color: var(--cor-tinta); }
+  svg { position: absolute; inset: 0; }
+  h1 { position: absolute; left: 80px; top: 52px; margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -0.01em; }
+  h1 b { color: var(--cor-destaque-texto); font-weight: 800; }
+  .lead { position: absolute; left: 82px; top: 124px; margin: 0; font-size: 25px; font-weight: 500; color: var(--cor-tinta-suave); }
+  .legenda { position: absolute; right: 80px; top: 48px; width: 860px; padding: 16px 24px; box-sizing: border-box;
+    background: var(--cor-papel); border: 2px solid var(--cor-linha); border-radius: 14px; }
+  .legenda p { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: 0.14em; color: var(--cor-tinta-suave); }
+  .legenda ul { display: flex; justify-content: space-between; gap: 22px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 22px; font-weight: 600; }
+  .legenda li span { display: block; font-size: 30px; font-weight: 800; white-space: nowrap; }
+  .legenda li.total span { color: var(--cor-destaque-texto); }
+  .faixa { position: absolute; margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0.16em; color: var(--cor-tinta-suave); }
+  .vm { position: absolute; left: 60px; top: 205px; width: 2280px; height: 700px; box-sizing: border-box;
+    border: 3px dashed color-mix(in srgb, var(--cor-tinta) 30%, transparent); border-radius: 22px; }
+  .etiqueta { position: absolute; margin: 0; padding: 6px 16px; border-radius: 999px; font-size: 19px; font-weight: 700;
+    letter-spacing: 0.06em; background: var(--cor-tinta); color: var(--cor-sobre-tinta); }
+  .no { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center;
+    padding: 14px 22px; background: var(--cor-papel); border: 3px solid var(--cor-tinta); border-radius: 16px; }
+  .no h2 { margin: 0; font-size: 27px; font-weight: 800; line-height: 1.12; }
+  .no p { margin: 6px 0 0; font-size: 20px; font-weight: 500; line-height: 1.3; color: var(--cor-tinta-suave); }
+  .no p code { font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-tinta); }
+  .no.laranja { border-color: var(--cor-destaque); box-shadow: 0 0 0 6px var(--cor-destaque-fraca); }
+  .no.escuro { background: var(--cor-tinta); border-color: var(--cor-tinta); }
+  .no.escuro h2 { color: var(--cor-sobre-tinta); }
+  .no.escuro p { color: var(--cor-suave-sobre-tinta); }
+  .no.voce { background: var(--cor-destaque-fraca); border-color: var(--cor-destaque); }
+  .decisao { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 24px; font-weight: 800; line-height: 1.1; }
+  .rot { position: absolute; margin: 0; font-size: 21px; font-weight: 800; color: var(--cor-tinta); }
+  .rot.nao { color: var(--cor-destaque-texto); }
+  .numeros { position: absolute; left: 60px; top: 1180px; width: 2280px; height: 120px; box-sizing: border-box;
+    display: flex; align-items: center; gap: 0; padding: 0 36px; border-radius: 18px; background: var(--cor-tinta); color: var(--cor-sobre-tinta); }
+  .numeros div { flex: 1; padding: 0 22px; border-left: 2px solid var(--cor-linha-sobre-tinta); }
+  .numeros div:first-child { border-left: 0; flex: 0.9; }
+  .numeros strong { display: block; font-size: 42px; font-weight: 800; line-height: 1; }
+  .numeros strong.l { color: var(--cor-destaque); }
+  .numeros span { display: block; margin-top: 6px; font-size: 19px; font-weight: 500; color: var(--cor-suave-sobre-tinta); }
+  .numeros .titulo { font-size: 19px; font-weight: 700; letter-spacing: 0.14em; color: var(--cor-destaque); }
+  .fonte { position: absolute; right: 64px; bottom: 16px; margin: 0; font-size: 16px; color: var(--cor-tinta-suave); }
+</style>
+</head>
+<body>
+<div id="q">
+  <svg viewBox="0 0 2400 1350" width="2400" height="1350" aria-hidden="true">
+    <defs>
+      <marker id="ponta" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--cor-tinta)"></path>
+      </marker>
+      <marker id="pontaL" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--cor-destaque)"></path>
+      </marker>
+    </defs>
+    <g fill="none" stroke="var(--cor-tinta)" stroke-width="3.5" stroke-linejoin="round">
+      <!-- faixa 1 -->
+      <path d="M360,400 C415,400 415,325 466,325" marker-end="url(#ponta)"></path>
+      <path d="M360,400 C415,400 415,475 466,475" marker-end="url(#ponta)"></path>
+      <path d="M840,325 C880,325 880,400 916,400" marker-end="url(#ponta)"></path>
+      <path d="M840,475 C880,475 880,400 916,400" marker-end="url(#ponta)"></path>
+      <path d="M1260,400 H1366" marker-end="url(#ponta)"></path>
+      <path d="M1710,400 H1816" marker-end="url(#ponta)"></path>
+      <!-- da faixa 1 para a 2 -->
+      <path d="M1990,460 V540 H270 V626" marker-end="url(#ponta)"></path>
+      <!-- faixa 2 -->
+      <path d="M440,730 H516" marker-end="url(#ponta)"></path>
+      <path d="M1060,730 H1156" marker-end="url(#ponta)"></path>
+      <path d="M1500,730 H1576" marker-end="url(#ponta)"></path>
+      <!-- caminhos do "sim" e do orquestrador até o trilho -->
+      <path d="M620,800 V880"></path>
+      <path d="M1680,800 V880"></path>
+      <path d="M2060,810 V880 H270 V966" marker-end="url(#ponta)"></path>
+      <!-- faixa 3 -->
+      <path d="M440,1040 H536" marker-end="url(#ponta)"></path>
+      <path d="M820,1040 H916" marker-end="url(#ponta)"></path>
+      <path d="M1180,1040 H1276" marker-end="url(#ponta)"></path>
+      <path d="M1640,1040 H1736" marker-end="url(#ponta)"></path>
+      <path d="M2000,1040 H2096" marker-end="url(#ponta)"></path>
+    </g>
+    <!-- "não": em laranja -->
+    <g fill="none" stroke="var(--cor-destaque)" stroke-width="3.5">
+      <path d="M720,730 H776" marker-end="url(#pontaL)"></path>
+      <path d="M1780,730 H1876" marker-end="url(#pontaL)"></path>
+    </g>
+    <g fill="var(--cor-tinta)">
+      <circle cx="620" cy="880" r="7"></circle>
+      <circle cx="1680" cy="880" r="7"></circle>
+    </g>
+    <!-- losangos de decisão -->
+    <g fill="var(--cor-papel)" stroke="var(--cor-tinta)" stroke-width="3.5">
+      <path d="M620,660 L720,730 L620,800 L520,730 z"></path>
+      <path d="M1680,660 L1780,730 L1680,800 L1580,730 z"></path>
+    </g>
+  </svg>
+
+  <h1>Do pedido à produção: <b>como trabalho com IA</b></h1>
+  <p class="lead">O caminho de cada mudança no QuatiLex, do primeiro pedido até o sistema em uso.</p>
+  <div class="legenda">
+    <p>ASSINATURAS POR MÊS</p>
+    <ul>
+      <li>Claude<span>US$ 100</span></li>
+      <li>Gemini<span>US$ 200</span></li>
+      <li>ChatGPT<span>US$ 20</span></li>
+      <li>Grokbot<span>US$ 100</span></li>
+      <li class="total">Total<span>US$ 420</span></li>
+    </ul>
+  </div>
+
+  <div class="vm"></div>
+  <p class="etiqueta" style="left: 90px; top: 186px;">VM LINUX devvm-pge · Ubuntu 24.04 na Azure · 4 vCPU · 15 GB</p>
+
+  <p class="faixa" style="left: 100px; top: 244px;">1 · ENTRADA E EXECUÇÃO</p>
+  <div class="no voce" style="left: 100px; top: 340px; width: 260px; height: 120px;"><h2>Você</h2><p>manda o pedido pelo celular ou numa sessão</p></div>
+  <div class="no" style="left: 470px; top: 270px; width: 370px; height: 110px;"><h2>Grokbot</h2><p>despacha agentes no T3 Code</p></div>
+  <div class="no" style="left: 470px; top: 420px; width: 370px; height: 110px;"><h2>Orquestrador</h2><p>Carbon ou Fable planeja e escreve o briefing</p></div>
+  <div class="no" style="left: 920px; top: 330px; width: 340px; height: 140px;"><h2>Agentes executores</h2><p>modelos menores escrevem o código em branch próprio</p></div>
+  <div class="no" style="left: 1370px; top: 330px; width: 340px; height: 140px;"><h2>Teste rápido</h2><p>da parte mexida, durante a implementação e após cada correção</p></div>
+  <div class="no laranja" style="left: 1820px; top: 340px; width: 340px; height: 120px;"><h2>PR pequeno</h2><p>um assunto só, fácil de revisar</p></div>
+
+  <p class="faixa" style="left: 300px; top: 568px;">2 · REVISÃO CRUZADA, NO MÁXIMO DUAS RODADAS</p>
+  <div class="no" style="left: 100px; top: 630px; width: 340px; height: 200px;"><h2>1ª rodada: revisão em dupla</h2><p>dois modelos diferentes de quem escreveu, em paralelo; só apontam o que bloquearia o merge</p></div>
+  <div class="decisao" style="left: 520px; top: 660px; width: 200px; height: 140px;">Aprovado?</div>
+  <div class="no" style="left: 780px; top: 670px; width: 280px; height: 120px;"><h2>Correção</h2><p>o orquestrador corrige o apontado</p></div>
+  <div class="no" style="left: 1160px; top: 640px; width: 340px; height: 180px;"><h2>2ª rodada</h2><p>só quem reprovou revisa de novo; quem aprovou não roda outra vez</p></div>
+  <div class="decisao" style="left: 1580px; top: 660px; width: 200px; height: 140px;">Aprovado?</div>
+  <div class="no" style="left: 1880px; top: 640px; width: 380px; height: 170px;"><h2>Orquestrador decide</h2><p>sem 3ª rodada: falso positivo, ajuste final ou chama você</p></div>
+  <p class="rot nao" style="left: 728px; top: 690px;">não</p>
+  <p class="rot nao" style="left: 1800px; top: 690px;">não</p>
+  <p class="rot" style="left: 634px; top: 820px;">sim</p>
+  <p class="rot" style="left: 1694px; top: 820px;">sim</p>
+  <p class="faixa" style="left: 820px; top: 838px; letter-spacing: 0.04em; font-weight: 600;">exemplo: o Claude escreveu, então GPT Sol e Gemini Neon revisam</p>
+
+  <p class="faixa" style="left: 300px; top: 926px;">3 · PORTÕES E PRODUÇÃO</p>
+  <div class="no" style="left: 100px; top: 970px; width: 340px; height: 140px;"><h2>Portão do PR</h2><p>testes afetados no pool de 4 VMs Spot de 32 vCPU; prova colada no PR</p></div>
+  <div class="no voce" style="left: 540px; top: 980px; width: 280px; height: 120px;"><h2>“Posso juntar?”</h2><p>você responde sim</p></div>
+  <div class="no" style="left: 920px; top: 980px; width: 260px; height: 120px;"><h2>Merge</h2><p>squash; branch apagado</p></div>
+  <div class="no" style="left: 1280px; top: 960px; width: 360px; height: 160px;"><h2>Lote na master</h2><p>32.400 testes Python, front, lint e build; gera a tag <code>verificado/&lt;sha&gt;</code></p></div>
+  <div class="no" style="left: 1740px; top: 970px; width: 260px; height: 140px;"><h2>Deploy</h2><p>recusa master sem a tag; confere o commit e o /health</p></div>
+  <div class="no escuro" style="left: 2100px; top: 960px; width: 240px; height: 160px;"><h2>Produção</h2><p>QuatiLex na AWS, São Paulo</p></div>
+
+  <div class="numeros">
+    <div><span class="titulo">QUATILEX HOJE</span><span>em uso desde junho de 2026</span></div>
+    <div><strong class="l">58</strong><span>usuários nos últimos 30 dias</span></div>
+    <div><strong>24.010</strong><span>peças geradas</span></div>
+    <div><strong>14.725</strong><span>processos</span></div>
+    <div><strong class="l">4,90 de 5</strong><span>nota em 1.749 avaliações</span></div>
+    <div><strong>942</strong><span>PRs juntados</span></div>
+  </div>
+  <p class="fonte">Fontes: banco de produção, GitHub e coleta de testes na VM, consultados em 30/11/2026.</p>
+</div>
+</body>
+</html>

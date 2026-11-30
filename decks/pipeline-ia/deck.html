@@ -1,0 +1,612 @@
+<!doctype html>
+<!-- Como trabalho com IA, do pedido à produção (estilo cinema, motor/cinema.js, contrato em docs/cinema.md), tema PGE.
+     Treze paradas: um fio laranja nasce num celular no escuro, passa por quatro torres (as assinaturas), pela laje da
+     VM Linux, vira um bloco (o PR), é varrido por dois revisores, atravessa a parede de 32.400 testes e o portão do
+     "verificado" e acende o prédio do QuatiLex ao amanhecer. Fontes de cada número em briefing.md.
+     Ao vivo: ./ap abrir decks/pipeline-ia   ·   ./ap sondar decks/pipeline-ia   ·   ./ap paradas decks/pipeline-ia -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Do pedido à produção</title>
+<link rel="stylesheet" href="../../temas/pge/tema.css">
+<style>
+  #palco { background: var(--cor-tinta); color: var(--cor-sobre-tinta); font-family: var(--fonte-texto); }
+  /* faixa escura na base (ou no topo) que entra junto com o texto: o 3D continua visível acima */
+  .sombra { position: absolute; inset: 0; opacity: 0;
+    background: linear-gradient(0deg, color-mix(in srgb, var(--cor-tinta) 94%, transparent) 0%, color-mix(in srgb, var(--cor-tinta) 86%, transparent) 26%, color-mix(in srgb, var(--cor-tinta) 0%, transparent) 52%); }
+  .sombra.topo { background: linear-gradient(180deg, color-mix(in srgb, var(--cor-tinta) 94%, transparent) 0%, color-mix(in srgb, var(--cor-tinta) 86%, transparent) 22%, color-mix(in srgb, var(--cor-tinta) 0%, transparent) 46%); }
+  .kicker { position: absolute; left: 120px; top: 110px; margin: 0; font-family: var(--fonte-titulo); font-weight: 700;
+    font-size: 30px; letter-spacing: 0.18em; color: var(--cor-destaque); }
+  .manchete { position: absolute; left: 116px; bottom: 190px; margin: 0; max-width: 1600px; font-family: var(--fonte-titulo);
+    font-weight: 800; font-size: 92px; line-height: 1.06; letter-spacing: -0.015em; }
+  .manchete b { font-weight: 800; color: var(--cor-destaque); }
+  .manchete.topo { bottom: auto; top: 120px; }
+  .sub { position: absolute; left: 120px; bottom: 120px; margin: 0; max-width: 1550px; font-family: var(--fonte-titulo);
+    font-weight: 500; font-size: 36px; line-height: 1.3; color: var(--cor-suave-sobre-tinta); }
+  .sub.topo { bottom: auto; top: 240px; }
+  .sub code { font-family: var(--fonte-titulo); font-weight: 700; color: var(--cor-sobre-tinta); }
+  /* rótulo preso a um ponto do mundo 3D (posição calculada a cada quadro) */
+  .rotulo { position: absolute; left: 0; top: 0; margin: 0; opacity: 0; white-space: nowrap; font-family: var(--fonte-titulo);
+    font-weight: 600; font-size: 34px; line-height: 1.15; padding: 10px 18px; border-radius: 8px;
+    background: color-mix(in srgb, var(--cor-tinta) 82%, transparent); color: var(--cor-sobre-tinta);
+    border: 1px solid var(--cor-linha-sobre-tinta); }
+  .rotulo b { color: var(--cor-destaque); font-weight: 800; }
+  .rotulo small { display: block; font-weight: 500; font-size: 30px; color: var(--cor-suave-sobre-tinta); }
+  /* números da produção e o fecho, sobre o dia */
+  .numeros { position: absolute; left: 120px; top: 300px; display: flex; flex-direction: column; gap: 34px; margin: 0; }
+  .numero { margin: 0; opacity: 0; font-family: var(--fonte-titulo); color: var(--cor-tinta); }
+  .numero strong { display: block; font-weight: 800; font-size: 104px; line-height: 1; color: var(--cor-tinta); }
+  .numero span { display: block; font-weight: 500; font-size: 34px; color: var(--cor-tinta-suave); }
+  .claro .manchete { color: var(--cor-tinta); }
+  .claro .manchete b { color: var(--cor-destaque-texto); }
+  .claro .sub { color: var(--cor-tinta-suave); }
+  .claro .manchete b.nota { color: var(--cor-tinta); }
+  #no-titulo { font-size: 128px; }
+  .claro .sombra { background: radial-gradient(ellipse 1500px 1100px at 0% 40%, color-mix(in srgb, var(--cor-fundo) 88%, transparent), color-mix(in srgb, var(--cor-fundo) 0%, transparent)); }
+  .fonte { position: absolute; left: 120px; bottom: 56px; margin: 0; font-family: var(--fonte-titulo); font-size: 30px;
+    color: var(--cor-tinta); opacity: 0; }
+  .logo { position: absolute; right: 110px; top: 90px; width: 520px; height: 160px; opacity: 0;
+    background: var(--logo-marca) center / contain no-repeat; }
+</style>
+</head>
+<body>
+<div id="palco">
+  <p class="rotulo" id="r-t0">Claude<small>US$ 100</small></p>
+  <p class="rotulo" id="r-t1">Gemini<small>US$ 200</small></p>
+  <p class="rotulo" id="r-t2">ChatGPT<small>US$ 20</small></p>
+  <p class="rotulo" id="r-t3">Grokbot<small>US$ 100</small></p>
+  <section data-slide="mensagem" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <p class="kicker" id="me-kicker">LABORATÓRIO PGE-MS · COMO TRABALHO COM IA</p>
+    <div class="sombra" id="me-sombra"></div>
+    <h1 class="manchete" id="me-titulo">Tudo começa com <b>uma mensagem.</b></h1>
+  </section>
+  <section data-slide="portas" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra topo" id="po-sombra"></div>
+    <h1 class="manchete topo" id="po-titulo">Duas portas de entrada.</h1>
+    <p class="rotulo" id="r-grok">Grokbot<small>despacha agentes no T3 Code</small></p>
+    <p class="rotulo" id="r-orq">Orquestrador<small>Carbon ou Fable recebe a tarefa</small></p>
+  </section>
+  <section data-slide="torres" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="to-sombra"></div>
+    <h1 class="manchete" id="to-titulo">Quatro assinaturas, <b>US$ 420</b> por mês.</h1>
+  </section>
+  <section data-slide="orquestra" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="or-sombra"></div>
+    <h1 class="manchete" id="or-titulo">Um orquestra, <b>vários executam.</b></h1>
+    <p class="sub" id="or-sub">Carbon ou Fable planeja e despacha; modelos menores fazem a execução.</p>
+    <p class="rotulo" id="r-exec">executores<small>modelos menores</small></p>
+  </section>
+  <section data-slide="vm" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="vm-sombra"></div>
+    <h1 class="manchete" id="vm-titulo">Tudo roda numa <b>VM Linux.</b></h1>
+    <p class="sub" id="vm-sub"><code>devvm-pge</code> · Ubuntu 24.04 na Azure · 4 vCPU · 15 GB de memória</p>
+  </section>
+  <section data-slide="pr" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="pr-sombra"></div>
+    <h1 class="manchete" id="pr-titulo">PR pequeno, <b>um assunto só.</b></h1>
+  </section>
+  <section data-slide="historico" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="hi-sombra"></div>
+    <h1 class="manchete" id="hi-titulo"><b id="hi-n">942</b> PRs juntados.</h1>
+    <p class="sub" id="hi-sub">5.423 commits no QuatiLex desde 20/05/2026.</p>
+  </section>
+  <section data-slide="revisao" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="rv-sombra"></div>
+    <h1 class="manchete" id="rv-titulo">Quem escreve <b>não revisa.</b></h1>
+    <p class="sub" id="rv-sub">O Claude escreveu: GPT e Gemini revisam, em paralelo.</p>
+  </section>
+  <section data-slide="rodadas" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="ro-sombra"></div>
+    <h1 class="manchete" id="ro-titulo">No máximo <b>duas rodadas.</b></h1>
+    <p class="sub" id="ro-sub">Revisão, correção e nova revisão só de quem reprovou. Terceira não existe.</p>
+  </section>
+  <section data-slide="testes" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="te-sombra"></div>
+    <h1 class="manchete" id="te-titulo"><b id="te-n">32.400</b> testes antes do merge.</h1>
+    <p class="sub" id="te-sub">Unitários · integração em Postgres real · front · lint e build</p>
+  </section>
+  <section data-slide="prova" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="pv-sombra"></div>
+    <h1 class="manchete" id="pv-titulo">Nada sobe <b>sem prova.</b></h1>
+    <p class="sub" id="pv-sub">Seletor de testes afetados · deploy só com a tag <code>verificado/&lt;sha&gt;</code></p>
+    <p class="rotulo" id="r-spot">4 VMs Spot<small>32 vCPU e 128 GB cada</small></p>
+    <p class="rotulo" id="r-portao"><b>verificado</b></p>
+  </section>
+  <section data-slide="producao" class="claro" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="pd-sombra"></div>
+    <h1 class="manchete topo" id="pd-titulo">QuatiLex <b>em produção.</b></h1>
+    <div class="numeros">
+      <p class="numero" id="pd-n0"><strong id="pd-v0">58</strong><span>usuários nos últimos 30 dias</span></p>
+      <p class="numero" id="pd-n1"><strong id="pd-v1">24.010</strong><span>peças geradas desde junho</span></p>
+      <p class="numero" id="pd-n2"><strong id="pd-v2">14.725</strong><span>processos que passaram por ele</span></p>
+    </div>
+    <p class="fonte" id="pd-fonte">Banco de produção, AWS São Paulo, consulta de 30/11/2026</p>
+  </section>
+  <section data-slide="nota" class="claro" data-ritmo-ok="a câmera viaja pela cena 3D: o movimento é o conteúdo">
+    <div class="sombra" id="no-sombra"></div>
+    <div class="logo" id="no-logo" role="img" aria-label="PGE-MS"></div>
+    <h1 class="manchete" id="no-titulo">Nota <b class="nota">4,90</b> de 5.</h1>
+    <p class="sub" id="no-sub">1.607 das 1.749 avaliações dos usuários deram 5 estrelas.</p>
+    <p class="fonte" id="no-fonte">Avaliação dada ao finalizar cada peça · consulta de 30/11/2026</p>
+  </section>
+</div>
+
+<script type="module">
+import {palco, surgir, molaAR, faixa, entradaSaida, clamp, lerp, aleatorio} from '../../motor/palco.js';
+import {cinema, corDoTema, trajeto, respirar, fio, halo, ceu, poeira, lajes, Reflector, THREE} from '../../motor/cinema.js';
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- cores: só tokens do tema ----------
+const LARANJA = corDoTema('--cor-destaque'), TINTA = corDoTema('--cor-tinta'), FUNDO = corDoTema('--cor-fundo');
+const PAPEL = corDoTema('--cor-papel');
+const mistura = (a, b, k) => a.clone().lerp(b, k);
+const FRIO = mistura(FUNDO, TINTA, 0.12);                       // luz fria da fábrica
+const NOITE_CEU = TINTA.clone().multiplyScalar(0.18), NOITE_NEVOA = TINTA.clone().multiplyScalar(0.42);
+const DIA = FUNDO.clone().multiplyScalar(1.1);
+// o amanhecer passa por uma aurora quente: marinho direto para o claro dá um cinza morto no meio
+const AURORA = mistura(FUNDO, LARANJA, 0.5).multiplyScalar(0.85);
+const amanhecer = (alvo, noite, k) => (k < 0.5 ? alvo.lerpColors(noite, AURORA, k * 2) : alvo.lerpColors(AURORA, DIA, k * 2 - 1));
+
+// ---------- palco 3D ----------
+const C = cinema({fov: 38, brilho: {forca: 0.65, raio: 0.45, limiar: 0.88}});
+const {cena, camera, renderer} = C;
+renderer.toneMapping = THREE.NeutralToneMapping;
+const ceuM = ceu({topo: NOITE_CEU, horizonte: NOITE_NEVOA});
+cena.add(ceuM);
+cena.fog = new THREE.FogExp2(NOITE_NEVOA.clone(), 0.02);
+
+const espelho = new Reflector(new THREE.PlaneGeometry(400, 400), {clipBias: 0.003, textureWidth: 1920, textureHeight: 1080,
+  color: mistura(TINTA, PAPEL, 0.3)});
+espelho.rotation.x = -Math.PI / 2;
+cena.add(espelho);
+const pisoTx = lajes({lado: 4, semente: 9});
+pisoTx.repeat.set(50, 50);
+const lajeMat = new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.5), map: pisoTx, roughness: 0.85, transparent: true, opacity: 0.8});
+const laje = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), lajeMat);
+laje.rotation.x = -Math.PI / 2;
+laje.position.y = 0.004;
+cena.add(laje);
+
+const ceuLuz = new THREE.HemisphereLight(mistura(TINTA, PAPEL, 0.5), TINTA.clone().multiplyScalar(0.2), 0.5);
+const chave = new THREE.DirectionalLight(mistura(PAPEL, FUNDO, 0.5), 0.5);
+chave.position.set(14, 18, 16);
+const contra = new THREE.DirectionalLight(mistura(FUNDO, LARANJA, 0.25), 1.2);
+contra.position.set(-10, 12, -20);
+const cabecaLuz = new THREE.PointLight(LARANJA, 2, 0, 2);
+cena.add(ceuLuz, chave, contra, cabecaLuz);
+
+const caixa = (l, a, p, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(l, a, p), mat); m.position.set(x, y, z); cena.add(m); return m; };
+const vidro = (cor, k = 0.12) => new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.6), emissive: cor.clone(), emissiveIntensity: k, roughness: 0.35, metalness: 0.2});
+const pad = (p, cor, k, r = 0.22) => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.55, r, 40), new THREE.MeshBasicMaterial({color: cor.clone().multiplyScalar(k), side: THREE.DoubleSide}));
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(p[0], 0.022, p[2]);
+  cena.add(m);
+  return m;
+};
+const Y = 0.025;   // altura dos fios no chão
+
+// ---------- 1. o celular ----------
+const CEL = [-38, 0, 8];
+const celular = new THREE.Group();
+const celCorpo = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.9, 0.09), new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.35), roughness: 0.3, metalness: 0.6}));
+const telaMat = new THREE.MeshBasicMaterial({color: FRIO.clone().multiplyScalar(0.05)});
+const tela = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 1.74), telaMat);
+tela.position.z = 0.047;
+// balão de mensagem na tela
+const balaoMat = new THREE.MeshBasicMaterial({color: LARANJA.clone().multiplyScalar(0.05)});
+const balao = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.22), balaoMat);
+balao.position.set(0.1, 0.25, 0.049);
+celular.add(celCorpo, tela, balao);
+celular.position.set(CEL[0], 0.98, CEL[2]);
+celular.rotation.set(-0.16, 0.35, 0);
+cena.add(celular);
+
+// ---------- 2. as torres: altura proporcional ao preço ----------
+const TORRES = [
+  {nome: 'Claude', usd: 100, x: -24}, {nome: 'Gemini', usd: 200, x: -20},
+  {nome: 'ChatGPT', usd: 20, x: -16}, {nome: 'Grokbot', usd: 100, x: -12},
+];
+const ZT = -5, LT = 1.6;
+for (const t of TORRES) {
+  t.h = 0.6 + t.usd * 0.05;           // US$ 20 → 1,6 m; US$ 200 → 10,6 m
+  t.mat = vidro(FRIO, 0.05);
+  t.malha = caixa(LT, t.h, LT, t.mat, t.x, t.h / 2, ZT);
+  // a faixa de luz da frente sobe até a altura da torre
+  t.faixa = fio([[t.x, 0.05, ZT + LT / 2 + 0.03], [t.x, t.h, ZT + LT / 2 + 0.03]], {raio: 0.05, cor: FRIO, intensidade: 2.6});
+  cena.add(t.faixa);
+  t.topo = new THREE.Vector3(t.x, t.h + 0.1, ZT);
+  t.coroa = halo(FRIO, {tamanho: 1.4, intensidade: 1});
+  t.coroa.position.copy(t.topo);
+  cena.add(t.coroa);
+}
+const [CLAUDE, GEMINI, GPT] = TORRES;
+
+// executores: cinco cubos pequenos à frente das torres
+const EXEC = [];
+for (let i = 0; i < 5; i++) {
+  const x = -23 + i * 1.6, mat = vidro(FRIO, 0.05);
+  const m = caixa(0.6, 0.6, 0.6, mat, x, 0.3, 0.2);
+  const f = fio([[GEMINI.x, GEMINI.h, ZT + 0.2], [lerp(GEMINI.x, x, 0.5), GEMINI.h * 0.55, -1.6], [x, 0.65, 0.2]], {raio: 0.022, cor: FRIO, intensidade: 2.4});
+  cena.add(f);
+  EXEC.push({m, mat, f});
+}
+
+// ---------- o fio do pedido ----------
+const P0 = [-38, Y, 8.6], F = [-34, Y, 8.6], A1 = [-31, Y, 11.6], A2 = [-27, Y, 11.6], B1 = [-31, Y, 5.6], B2 = [-27, Y, 5.6];
+const J = [-25.4, Y, 4], BASE_CL = [-24.4, Y, ZT + LT / 2 + 0.05];
+const fioEntrada = fio([P0, F, B1, B2, J, [-24.4, Y, 2.8], BASE_CL], {raio: 0.035, cor: LARANJA, intensidade: 4.5});
+const fioGrok = fio([F, A1, A2, [-25.4, Y, 9.9], J], {raio: 0.035, cor: LARANJA, intensidade: 4.5});
+cena.add(fioEntrada, fioGrok);
+const padGrok = pad(A2, LARANJA, 0.2, 0.35), padOrq = pad(B2, LARANJA, 0.2, 0.35);
+pad(P0, LARANJA, 1.5);
+
+// ---------- 3. o bloco (PR) ----------
+const K = [-14, 0, 3];
+const blocoMat = vidro(LARANJA, 0.0);
+const bloco = caixa(1.2, 1.2, 1.2, blocoMat, K[0], 0.6, K[2]);
+const fioCodigo = fio([[-23.6, Y, ZT + LT / 2 + 0.05], [-23.6, Y, -1.2], [-19.6, Y, 3], [K[0] - 0.62, Y, 3]], {raio: 0.035, cor: LARANJA, intensidade: 4.5});
+cena.add(fioCodigo);
+
+// a fileira dos PRs já juntados: 942 blocos pequenos atrás e à direita do bloco
+const NPR = 942, COLS = 30;
+const prs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), new THREE.MeshStandardMaterial({color: FRIO, emissive: LARANJA, emissiveIntensity: 0.0, roughness: 0.4}), NPR);
+const prPos = [];
+{
+  for (let i = 0; i < NPR; i++) {
+    const c = i % COLS, r = Math.floor(i / COLS);
+    const x = -10.5 + c * 0.42, z = 1.6 - r * 0.42;
+    prPos.push({x, z, d: (c / COLS) * 0.35 + (r / 32) * 0.65});
+  }
+}
+cena.add(prs);
+const m4 = new THREE.Matrix4();
+const esconderPRs = (k) => {
+  for (let i = 0; i < NPR; i++) {
+    const p = prPos[i], e = entradaSaida(faixa(k, p.d * 0.7, p.d * 0.7 + 0.3));
+    m4.makeScale(e + 1e-4, e + 1e-4, e + 1e-4).setPosition(p.x, 0.13 * e, p.z);
+    prs.setMatrixAt(i, m4);
+  }
+  prs.instanceMatrix.needsUpdate = true;
+};
+
+// ---------- 4. revisão: dois feixes das outras torres ----------
+const ALVO_BL = [K[0], 1.25, K[2]];
+const feixeGem = fio([[GEMINI.x, GEMINI.h + 0.1, ZT], ALVO_BL], {raio: 0.04, cor: FRIO, intensidade: 3.4});
+const feixeGpt = fio([[GPT.x, GPT.h + 0.1, ZT], ALVO_BL], {raio: 0.04, cor: FRIO, intensidade: 3.4});
+cena.add(feixeGem, feixeGpt);
+const varreduraMat = new THREE.MeshBasicMaterial({color: FRIO.clone().multiplyScalar(2.2), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false});
+const varredura = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), varreduraMat);
+varredura.rotation.x = -Math.PI / 2;
+varredura.position.set(K[0], 0.6, K[2]);
+cena.add(varredura);
+
+// ---------- 5. a parede de testes, as VMs Spot e o portão ----------
+const NW = 180, NH = 180, NT = NW * NH;               // 32.400 pontos, um por teste
+const W0 = [6, 0.5, -2], WL = 9, WA = 9;
+const testeGeo = new THREE.BufferGeometry();
+const tPos = new Float32Array(NT * 3), tCor = new Float32Array(NT * 3), tAtraso = new Float32Array(NT), tBrilho = new Float32Array(NT);
+{
+  const rnd = aleatorio(21);
+  for (let i = 0; i < NT; i++) {
+    const c = i % NW, r = Math.floor(i / NW);
+    tPos[i * 3] = W0[0] + (c / (NW - 1)) * WL;
+    tPos[i * 3 + 1] = W0[1] + (r / (NH - 1)) * WA;
+    tPos[i * 3 + 2] = W0[2];
+    tAtraso[i] = clamp((c / NW) * 0.75 + rnd() * 0.25);
+    tBrilho[i] = 0.7 + 0.5 * rnd();
+  }
+}
+testeGeo.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
+testeGeo.setAttribute('color', new THREE.BufferAttribute(tCor, 3));
+const parede = new THREE.Points(testeGeo, new THREE.PointsMaterial({size: 2.2, sizeAttenuation: false, vertexColors: true}));
+cena.add(parede);
+const moldura = new THREE.Mesh(new THREE.PlaneGeometry(WL + 0.8, WA + 0.8), new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.25), roughness: 0.6}));
+moldura.position.set(W0[0] + WL / 2, W0[1] + WA / 2, W0[2] - 0.05);
+cena.add(moldura);
+const APAGADO = TINTA.clone().multiplyScalar(0.7), ACESO = FRIO.clone().multiplyScalar(1.12);
+const pintarTestes = (k, ocioso) => {
+  for (let i = 0; i < NT; i++) {
+    const a = tAtraso[i], e = faixa(k, a * 0.8, a * 0.8 + 0.2);
+    const pisca = (e > 0 && e < 1 ? 1.8 : 1) * lerp(1, tBrilho[i], e);
+    tCor[i * 3] = lerp(APAGADO.r, ACESO.r * pisca, e);
+    tCor[i * 3 + 1] = lerp(APAGADO.g, ACESO.g * pisca, e);
+    tCor[i * 3 + 2] = lerp(APAGADO.b, ACESO.b * pisca, e);
+  }
+  testeGeo.attributes.color.needsUpdate = true;
+};
+
+// quatro VMs Spot: lajes flutuando atrás da parede
+const SPOT = [];
+for (let i = 0; i < 4; i++) {
+  const mat = vidro(FRIO, 0.02);
+  const x = 4 + i * 4.2;
+  const m = caixa(3.2, 0.35, 2.2, mat, x, 12.2, -8);
+  const borda = fio([[x - 1.6, 12.4, -6.9], [x + 1.6, 12.4, -6.9]], {raio: 0.03, cor: FRIO, intensidade: 3});
+  cena.add(borda);
+  SPOT.push({m, mat, borda});
+}
+
+// o portão: dois pilares, a verga e duas folhas que abrem
+const GX = 20, GZ = 1;
+const pedra = new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.55), roughness: 0.5, metalness: 0.3});
+caixa(0.5, 5, 0.5, pedra, GX, 2.5, GZ - 1.9);
+caixa(0.5, 5, 0.5, pedra, GX, 2.5, GZ + 1.9);
+caixa(0.6, 0.5, 4.3, pedra, GX, 5.2, GZ);
+const folhaMat = vidro(FRIO, 0.08);
+const folhaA = new THREE.Group(), folhaB = new THREE.Group();
+{
+  const fa = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.6, 1.65), folhaMat); fa.position.z = 0.82; folhaA.add(fa);
+  const fb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.6, 1.65), folhaMat); fb.position.z = -0.82; folhaB.add(fb);
+  folhaA.position.set(GX, 2.4, GZ - 1.65);
+  folhaB.position.set(GX, 2.4, GZ + 1.65);
+  cena.add(folhaA, folhaB);
+}
+const vergaLuz = fio([[GX + 0.32, 5.0, GZ - 2.1], [GX + 0.32, 5.0, GZ + 2.1]], {raio: 0.05, cor: LARANJA, intensidade: 4});
+cena.add(vergaLuz);
+
+const fioTestes = fio([[K[0] + 0.62, Y, 3], [3.5, Y, 3], [5, Y, 1.6], [16, Y, 1.6], [17.4, Y, GZ], [GX - 0.5, Y, GZ]], {raio: 0.035, cor: LARANJA, intensidade: 4.5});
+cena.add(fioTestes);
+
+// ---------- 6. o prédio do QuatiLex ----------
+const PX = 31, PZ = -3, PL = 5, PA = 12;
+const predioMat = new THREE.MeshStandardMaterial({color: TINTA.clone().multiplyScalar(0.7), roughness: 0.45, metalness: 0.25});
+caixa(PL, PA, PL, predioMat, PX, PA / 2, PZ);
+const JC = 7, JL = 16, NJ = JC * JL;
+const janelas = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.42), new THREE.MeshBasicMaterial({color: 0xffffff}), NJ);
+const jAtraso = [];
+{
+  const rnd = aleatorio(5);
+  for (let i = 0; i < NJ; i++) {
+    const c = i % JC, r = Math.floor(i / JC);
+    m4.makeTranslation(PX - PL / 2 + 0.6 + c * 0.63, 0.9 + r * 0.7, PZ + PL / 2 + 0.01);
+    janelas.setMatrixAt(i, m4);
+    jAtraso.push(clamp((r / JL) * 0.7 + rnd() * 0.3));
+  }
+}
+cena.add(janelas);
+const corJanela = new THREE.Color();
+const JAN_APAGADA = TINTA.clone().multiplyScalar(0.35), JAN_ACESA = mistura(PAPEL, LARANJA, 0.35).multiplyScalar(2.2);
+const fioProducao = fio([[GX + 0.5, Y, GZ], [26, Y, GZ], [28, Y, PZ + PL / 2 + 0.05], [PX, Y, PZ + PL / 2 + 0.05], [PX, PA, PZ + PL / 2 + 0.05]], {raio: 0.04, cor: LARANJA, intensidade: 4.5});
+cena.add(fioProducao);
+const farol = halo(LARANJA, {tamanho: 3, intensidade: 1.4});
+farol.position.set(PX, PA + 0.6, PZ);
+cena.add(farol);
+
+// ---------- a laje da VM: o contorno de tudo ----------
+const VM = fio([[-44, 0.03, -15], [38, 0.03, -15], [38, 0.03, 15], [-44, 0.03, 15], [-44, 0.03, -15]], {raio: 0.09, cor: FRIO, intensidade: 3});
+cena.add(VM);
+
+const cabeca = halo(LARANJA, {tamanho: 0.8, intensidade: 1.6});
+cena.add(cabeca);
+const ar = poeira({n: 900, caixa: [[-44, 0.1, -14], [38, 14, 16]], cor: mistura(FRIO, LARANJA, 0.3), tamanho: 0.09, opacidade: 0.6});
+cena.add(ar);
+
+// ---------- câmera: a primeira pose é o escuro antes da abertura ----------
+const poses = [
+  {pos: [-33.2, 2.0, 15.5], alvo: [-39.4, 0.9, 8.6], fov: 30},
+  {pos: [-34.0, 1.7, 13.4], alvo: [-39.6, 0.9, 8.4], fov: 34},     // 1 mensagem
+  {pos: [-27, 7.5, 19], alvo: [-30, 0, 7.5], fov: 42},               // 2 portas
+  {pos: [-12.5, 4.6, 15], alvo: [-18.5, 4.6, -5], fov: 46},          // 3 torres
+  {pos: [-10.5, 2.6, 9.5], alvo: [-20, 4, -2.5], fov: 46},           // 4 orquestra
+  {pos: [-4, 30, 34], alvo: [-4, 0, -1], fov: 50},                   // 5 VM
+  {pos: [-9.6, 2.6, 10], alvo: [-15, 0.9, 2.4], fov: 38},          // 6 PR
+  {pos: [-17, 6.5, 10], alvo: [-6, 0, -5.5], fov: 46},               // 7 histórico
+  {pos: [-8.5, 4.5, 13], alvo: [-17.5, 3.6, -1.5], fov: 48},         // 8 revisão
+  {pos: [-9.5, 2.8, 10], alvo: [-15.5, 2.6, 0], fov: 42},            // 9 rodadas
+  {pos: [12, 4.8, 12.5], alvo: [10.5, 4.6, -2], fov: 50},            // 10 testes
+  {pos: [27, 6.5, 14], alvo: [14, 5, -3], fov: 50},                  // 11 prova
+  {pos: [19, 5, 18], alvo: [30, 6.5, -3], fov: 46},                  // 12 produção
+  {pos: [-22, 13, 30], alvo: [8, 3.5, -3], fov: 46},                   // 13 nota
+];
+const posar = trajeto(poses);
+
+// ---------- linha do tempo ----------
+const slides = [
+  {id: 'mensagem', titulo: 'Uma mensagem', passos: [2.6], segura: 3,
+    notas: {diga: 'Muitas mudanças no sistema começam assim: eu mando uma mensagem pelo celular, às vezes de madrugada.', transicao: 'E essa mensagem tem dois caminhos.'}},
+  {id: 'portas', titulo: 'Duas portas', passos: [4.6],
+    notas: {diga: 'Ou ela vai para o Grokbot, que despacha os agentes no T3 Code, ou eu abro uma sessão com um orquestrador, Carbon ou Fable.'}},
+  {id: 'torres', titulo: 'Quatro assinaturas', passos: [5],
+    notas: {diga: 'Atrás disso há quatro assinaturas: Claude 100, Gemini 200, ChatGPT 20 e Grokbot 100 dólares. A altura de cada torre é o preço. São 420 dólares por mês.'}},
+  {id: 'orquestra', titulo: 'Orquestrador', passos: [3.4],
+    notas: {diga: 'O modelo grande não faz tudo. Ele planeja, escreve o briefing e despacha modelos menores para a execução. Depois confere a evidência.'}},
+  {id: 'vm', titulo: 'A VM Linux', passos: [5.2],
+    notas: {diga: 'E toda essa fábrica roda numa VM Linux na Azure: Ubuntu 24.04, 4 núcleos e 15 GB. Os agentes trabalham lá, não no meu computador.'}},
+  {id: 'pr', titulo: 'PR pequeno', passos: [5.2],
+    notas: {diga: 'O que sai de cada tarefa é um PR pequeno, sobre um assunto só. Pequeno para caber numa revisão de verdade.'}},
+  {id: 'historico', titulo: '942 PRs', passos: [3.8],
+    notas: {diga: 'No QuatiLex já são 942 PRs juntados e mais de 5 mil commits desde maio.'}},
+  {id: 'revisao', titulo: 'Revisão cruzada', passos: [4.2],
+    notas: {diga: 'Cada PR é revisado por dois modelos diferentes do que escreveu. Se o Claude escreveu, GPT e Gemini revisam, em paralelo. Eles só listam o que bloquearia o merge.'}},
+  {id: 'rodadas', titulo: 'Duas rodadas', passos: [3.4],
+    notas: {diga: 'São no máximo duas rodadas. Na segunda, só volta quem reprovou. Se ainda sobrar algo, quem decide é o orquestrador, sem terceira rodada.'}},
+  {id: 'testes', titulo: '32.400 testes', passos: [5.4],
+    notas: {diga: 'Antes do merge, a bateria: 32.400 testes Python, unitários e de integração com Postgres de verdade, mais os testes do front, lint e build.'}},
+  {id: 'prova', titulo: 'Sem prova não sobe', passos: [4.8],
+    notas: {diga: 'Um seletor escolhe os testes afetados por cada PR, e as baterias pesadas rodam em 4 VMs Spot de 32 núcleos. O deploy recusa qualquer versão sem a marca de verificada.'}},
+  {id: 'producao', titulo: 'Em produção', passos: [5.5],
+    notas: {diga: 'E aqui está o resultado: o QuatiLex em produção. 58 pessoas usaram nos últimos 30 dias, 24 mil peças geradas e quase 15 mil processos.'}},
+  {id: 'nota', titulo: 'Nota 4,90', passos: [5.5], segura: 4,
+    notas: {diga: 'E quem usa avalia: nota média 4,90 de 5, com 92% das avaliações em 5 estrelas. Esse é o método.'}},
+];
+
+const manchete = (id, d, sub) => {
+  surgir($(`${id}-titulo`), molaAR(d), {dy: 36});
+  $(`${id}-sombra`).style.opacity = clamp(d / 0.6 + 1);
+  if (sub) surgir($(`${id}-sub`), molaAR(d - 0.35), {dy: 24});
+};
+const fimViagem = (c, v) => c.desde(0) - v;
+const cenas = {
+  mensagem: (t, c) => { surgir($('me-kicker'), molaAR(c.desde(0) - 0.6)); manchete('me', c.desde(0) - 1.6); },
+  portas: (t, c) => manchete('po', fimViagem(c, 3.4)),
+  torres: (t, c) => manchete('to', fimViagem(c, 3.6)),
+  orquestra: (t, c) => manchete('or', fimViagem(c, 2.4), true),
+  vm: (t, c) => manchete('vm', fimViagem(c, 4.2), true),
+  pr: (t, c) => manchete('pr', fimViagem(c, 4.0)),
+  historico: (t, c) => manchete('hi', fimViagem(c, 2.6), true),
+  revisao: (t, c) => manchete('rv', fimViagem(c, 3.0), true),
+  rodadas: (t, c) => manchete('ro', fimViagem(c, 2.2), true),
+  testes: (t, c) => manchete('te', fimViagem(c, 4.0), true),
+  prova: (t, c) => manchete('pv', fimViagem(c, 3.6), true),
+  producao: (t, c) => {
+    const d = fimViagem(c, 3.4);
+    manchete('pd', d);
+    for (let i = 0; i < 3; i++) surgir($(`pd-n${i}`), molaAR(d - 0.5 - i * 0.35), {dy: 30});
+    $('pd-fonte').style.opacity = clamp((d - 0.8) / 0.5);
+  },
+  nota: (t, c) => {
+    const d = fimViagem(c, 3.8);
+    manchete('no', d, true);
+    surgir($('no-logo'), molaAR(d - 0.9), {dy: 20});
+    $('no-fonte').style.opacity = clamp((d - 0.6) / 0.5);
+  },
+};
+
+// rótulo HTML preso a um ponto 3D: projeta no quadro de 1920×1080 e centra acima do ponto
+const v3 = new THREE.Vector3();
+const rotular = (el, p, op) => {
+  v3.set(p[0], p[1], p[2]).project(camera);
+  const x = (v3.x + 1) * 960, y = (1 - v3.y) * 540;
+  el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%) translateY(-14px)`;
+  el.style.opacity = v3.z < 1 ? op : 0;
+};
+
+const ordem = slides.map((s) => s.id);
+function desenhar(t, ctx) {
+  const k = (id) => ctx.k(id, 0);
+  const s = ctx.slide, p = ctx.p(0);
+  posar(camera, s.i + entradaSaida(p));
+  respirar(camera, ctx.ocioso, {amp: 0.04});
+  camera.updateMatrixWorld();
+  // quanto da apresentação já passou, por slide (1 depois que o slide terminou)
+  const ja = (id) => (ordem.indexOf(id) < s.i ? 1 : ordem.indexOf(id) === s.i ? p : 0);
+
+  // 1. a mensagem acende o celular
+  const kMsg = ja('mensagem');
+  telaMat.color.copy(FRIO).multiplyScalar(lerp(0.05, 0.32, entradaSaida(faixa(kMsg, 0.1, 0.5))));
+  balaoMat.color.copy(LARANJA).multiplyScalar(lerp(0.05, 1.7, entradaSaida(faixa(kMsg, 0.45, 0.75))));
+
+  // os fios do pedido, em ordem
+  const rEntrada = entradaSaida(faixa(ja('portas'), 0.05, 0.75)) * 0.62 + entradaSaida(faixa(ja('torres'), 0.0, 0.5)) * 0.38;
+  fioEntrada.userData.revelar(rEntrada);
+  fioGrok.userData.revelar(entradaSaida(faixa(ja('portas'), 0.15, 0.85)));
+  padGrok.material.color.copy(LARANJA).multiplyScalar(lerp(0.2, 2.5, faixa(ja('portas'), 0.6, 0.9)));
+  padOrq.material.color.copy(LARANJA).multiplyScalar(lerp(0.2, 2.5, faixa(ja('portas'), 0.5, 0.8)));
+  const rCodigo = entradaSaida(faixa(ja('pr'), 0.1, 0.7));
+  fioCodigo.userData.revelar(rCodigo);
+  const rTestes = entradaSaida(faixa(ja('testes'), 0.0, 0.45));
+  fioTestes.userData.revelar(rTestes);
+  const rProd = entradaSaida(faixa(ja('producao'), 0.05, 0.7));
+  fioProducao.userData.revelar(rProd);
+
+  // a cabeça do fio: segue a frente do trecho que está andando
+  let ponta, vivo = 1;
+  if (rProd > 0) ponta = fioProducao.userData.ponta(rProd);
+  else if (rTestes > 0) ponta = fioTestes.userData.ponta(rTestes);
+  else if (rCodigo > 0) ponta = fioCodigo.userData.ponta(rCodigo);
+  else if (rEntrada > 0) ponta = fioEntrada.userData.ponta(rEntrada);
+  else { ponta = new THREE.Vector3(...P0); vivo = kMsg; }
+  cabeca.position.copy(ponta);
+  cabeca.scale.setScalar(0.8 * (1 + 0.07 * Math.sin(ctx.ocioso * 2.2)) * vivo);
+  cabeca.visible = vivo > 0.01;
+  cabecaLuz.position.copy(ponta).add(new THREE.Vector3(0, 0.3, 0));
+  cabecaLuz.intensity = 4 * vivo;
+
+  // 2. torres sobem de luz; o autor (Claude) fica laranja quando o fio chega
+  const kT = ja('torres');
+  TORRES.forEach((tw, i) => {
+    const e = entradaSaida(faixa(kT, 0.25 + i * 0.1, 0.65 + i * 0.1));
+    tw.faixa.userData.revelar(e);
+    tw.mat.emissiveIntensity = lerp(0.03, 0.22, e);
+    tw.coroa.visible = e > 0.98;
+    tw.coroa.material.opacity = 1;
+  });
+  const autor = faixa(ja('torres'), 0.85, 1);
+  CLAUDE.mat.emissive.copy(FRIO).lerp(LARANJA, autor);
+  CLAUDE.faixa.material.color.copy(FRIO).lerp(LARANJA, autor).multiplyScalar(lerp(2.6, 4.5, autor));
+
+  // orquestrador despacha executores
+  const kO = ja('orquestra');
+  EXEC.forEach((e, i) => {
+    const a = 0.1 + i * 0.08, r = entradaSaida(faixa(kO, a, a + 0.4));
+    e.f.userData.revelar(r);
+    e.mat.emissiveIntensity = lerp(0.03, 0.5, faixa(kO, a + 0.35, a + 0.5));
+  });
+
+  // a VM: contorno aceso, depois fica de fundo
+  const kVM = entradaSaida(faixa(ja('vm'), 0.15, 0.85));
+  VM.userData.revelar(kVM);
+  VM.material.color.copy(FRIO).multiplyScalar(s.id === 'vm' ? 3 : lerp(3, 1.1, faixa(ja('pr'), 0, 0.4)));
+
+  // 3. o bloco acende quando o código chega
+  const kB = faixa(ja('pr'), 0.65, 0.9);
+  blocoMat.emissive.copy(LARANJA);
+  blocoMat.emissiveIntensity = lerp(0, 0.9, kB);
+  esconderPRs(ja('historico'));
+  prs.material.emissiveIntensity = 0.25 * faixa(ja('historico'), 0.6, 1);
+
+  // 4. revisão: dois feixes e a varredura; na segunda rodada só o Gemini volta
+  const kR = ja('revisao'), kR2 = ja('rodadas');
+  feixeGem.userData.revelar(entradaSaida(faixa(kR, 0.25, 0.6)));
+  const gptSai = faixa(kR2, 0.15, 0.4);
+  feixeGpt.userData.revelar(entradaSaida(faixa(kR, 0.3, 0.65)) * (1 - gptSai));
+  const varre = (kR > 0 && kR < 1) ? faixa(kR, 0.6, 1) : (kR2 > 0 && kR2 < 1 ? faixa(kR2, 0.45, 0.95) : -1);
+  varredura.visible = varre >= 0 && varre <= 1;
+  if (varredura.visible) {
+    varredura.position.y = 0.02 + 1.2 * (0.5 - 0.5 * Math.cos(varre * Math.PI * 2));
+    varreduraMat.opacity = 0.55 * Math.sin(varre * Math.PI);
+  }
+
+  // 5. parede de testes e VMs Spot
+  pintarTestes(faixa(ja('testes'), 0.3, 0.98), ctx.ocioso);
+  const kP = ja('prova');
+  SPOT.forEach((sp, i) => {
+    const e = faixa(kP, 0.1 + i * 0.08, 0.35 + i * 0.08);
+    sp.mat.emissiveIntensity = lerp(0.02, 0.7, e);
+    sp.borda.userData.revelar(entradaSaida(e));
+  });
+  const abre = entradaSaida(faixa(kP, 0.55, 0.9));
+  folhaA.rotation.y = -abre * 1.35;
+  folhaB.rotation.y = abre * 1.35;
+  vergaLuz.material.color.copy(LARANJA).multiplyScalar(lerp(0.4, 4, faixa(kP, 0.45, 0.6)));
+
+  // 6. produção: janelas acendem quando o fio sobe; amanhecer
+  const kJ = faixa(ja('producao'), 0.45, 1);
+  for (let i = 0; i < NJ; i++) {
+    corJanela.copy(JAN_APAGADA).lerp(JAN_ACESA, faixa(kJ, jAtraso[i] * 0.8, jAtraso[i] * 0.8 + 0.2));
+    janelas.setColorAt(i, corJanela);
+  }
+  janelas.instanceColor.needsUpdate = true;
+  farol.visible = kJ > 0.9;
+  const dia = entradaSaida(faixa(ja('producao'), 0.25, 0.85));
+
+  ceuM.material.uniforms.topo.value.lerpColors(NOITE_CEU, DIA, dia);
+  amanhecer(ceuM.material.uniforms.horizonte.value, NOITE_NEVOA, dia);
+  amanhecer(cena.fog.color, NOITE_NEVOA, dia);
+  cena.fog.density = lerp(0.02, 0.0035, dia);
+  lajeMat.color.lerpColors(TINTA.clone().multiplyScalar(0.5), mistura(FUNDO, TINTA, 0.4), dia);
+  ceuLuz.intensity = lerp(0.5, 2.2, dia);
+  chave.intensity = lerp(0.5, 2.0, dia);
+  C.bloom.strength = lerp(0.65, 0.18, dia);
+  ar.userData.desenhar(t + ctx.ocioso);
+  ar.material.opacity = 0.5 * (1 - dia);
+
+  // rótulos presos ao mundo
+  const so = (id, a = 0, b = 1) => (s.id === id ? faixa(p, a, b) : 0);
+  rotular($('r-grok'), [A2[0], 0.3, A2[2]], so('portas', 0.75, 0.95));
+  rotular($('r-orq'), [B2[0], 0.3, B2[2]], so('portas', 0.7, 0.9));
+  const torresOp = so('torres', 0.7, 0.9) || (s.id === 'revisao' || s.id === 'rodadas' ? faixa(p, 0.5, 0.8) : 0);
+  TORRES.forEach((tw, i) => rotular($(`r-t${i}`), [tw.x, tw.h + 0.4, ZT], torresOp));
+  rotular($('r-exec'), [-19.8, 1.0, 0.2], so('orquestra', 0.6, 0.85));
+  rotular($('r-spot'), [10.3, 13, -8], so('prova', 0.4, 0.6));
+  rotular($('r-portao'), [GX, 5.6, GZ], so('prova', 0.7, 0.85));
+
+  C.desenhar();
+}
+
+palco({titulo: 'Do pedido à produção', slides, cenas, desenhar, autoplay: true});
+</script>
+</body>
+</html>
